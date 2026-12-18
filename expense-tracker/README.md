@@ -68,12 +68,12 @@ expense-tracker/
 
 ## Completion checklist
 
-- [ ] Add income
-- [ ] Add expense
-- [ ] List transactions
-- [ ] Calculate balance and totals
-- [ ] Search by description
-- [ ] Filter by category
-- [ ] Delete by ID
-- [ ] Validate input
-- [ ] Persist data between runs
+- [x] Add income
+- [x] Add expense
+- [x] List transactions
+- [x] Calculate balance and totals
+- [x] Search by description
+- [x] Filter by category
+- [x] Delete by ID
+- [x] Validate input
+- [x] Persist data between runs
