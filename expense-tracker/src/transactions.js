@@ -11,17 +11,21 @@
 // }
 
 export function addTransaction(transactions, transaction) {
-  // TODO: Add a new transaction and return the updated array.
+  
+  transactions.push(transaction);
 }
 
 export function deleteTransaction(transactions, id) {
-  // TODO: Return an array without the transaction matching id.
+  const index = transactions.findIndex((transaction) => transaction.id === id);
+  if (index !== -1) {
+    transactions.splice(index, 1);
+  }
 }
 
 export function searchTransactions(transactions, searchText) {
-  // TODO: Search descriptions (case-insensitively).
+  return transactions.filter((transaction) => transaction.description.includes(searchText));
 }
 
 export function filterByCategory(transactions, category) {
-  // TODO: Return transactions matching the category.
+  return transactions.filter((transaction) => transaction.category === category);
 }

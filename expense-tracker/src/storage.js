@@ -1,11 +1,23 @@
-// Use Node.js built-in file-system and path modules here.
-// Suggested data file: data/transactions.json
+
+import fs from 'node:fs/promises';
+
+const filePath = './data/transactions.json';
 
 export async function loadTransactions() {
-  // TODO: Read and parse the JSON file.
-  // If the file does not exist yet, return an empty array.
+  try{
+    const data = await fs.readFile(filePath, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error("Error loading transactions:", error);
+    return [];
+  }
 }
 
+
+
+
 export async function saveTransactions(transactions) {
-  // TODO: Create the data directory if needed, then write JSON.
+  const stringifiedTransactions = JSON.stringify(transactions, null, 2);
+  await fs.writeFile(filePath, stringifiedTransactions, 'utf8');
 }
+

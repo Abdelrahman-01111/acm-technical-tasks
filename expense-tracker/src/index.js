@@ -1,6 +1,8 @@
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
-
+import { addTransaction, deleteTransaction, searchTransactions, filterByCategory } from "./transactions.js";
+import { calculateTotalIncome, calculateTotalExpenses, calculateBalance } from "./statistics.js";
+import { loadTransactions, saveTransactions } from "./storage.js";
 const rl = createInterface({ input, output });
 
 async function showMenu() {
@@ -20,29 +22,64 @@ async function showMenu() {
 
 async function main() {
   let isRunning = true;
-
+  const transactions = await loadTransactions() || [];
+  
   while (isRunning) {
     await showMenu();
     const choice = (await rl.question("Choose an option: ")).trim();
 
     switch (choice) {
       case "1":
-        console.log("TODO: Add a transaction");
+        let type = await rl.question("Enter transaction type (income/expense): ");
+        while (type !== "income" && type !== "expense") {
+          console.log("Invalid type. Please enter 'income' or 'expense'.");
+          type = await rl.question("Enter transaction type (income/expense): ");
+        }
+        const description = await rl.question("Enter description: ");
+        const amount = parseFloat(await rl.question("Enter amount: "));
+        const category = await rl.question("Enter category: ");
+        const date = await rl.question("Enter date (YYYY-MM-DD): ");
+        const transaction = {
+          id: Date.now(),
+          type,
+          description,
+          amount,
+          category,
+          date,
+        };
+
+        addTransaction(transactions, transaction);
+        await saveTransactions(transactions);
+
+        console.log("Transaction added:", transaction);
         break;
       case "2":
-        console.log("TODO: Display all transactions");
+        console.log("All transactions:", transactions);
         break;
       case "3":
-        console.log("TODO: Display income, expenses, and balance");
+        const totalIncome = calculateTotalIncome(transactions);
+        const totalExpenses = calculateTotalExpenses(transactions);
+        const balance = calculateBalance(transactions);
+        console.log(`Total Income: ${totalIncome}`);
+        console.log(`Total Expenses: ${totalExpenses}`);
+        console.log(`Balance: ${balance}`);
         break;
       case "4":
-        console.log("TODO: Search transactions");
+        const searchTerm = await rl.question("search: ");
+        const searchResults = searchTransactions(transactions, searchTerm);
+        console.log("Search results:", searchResults);
         break;
       case "5":
-        console.log("TODO: Filter transactions by category");
+        const cat = await rl.question("Enter category to filter: ");
+        const filteredTransactions = filterByCategory(transactions, cat);
+        console.log(`Transactions in category "${cat}":`, filteredTransactions);
         break;
       case "6":
-        console.log("TODO: Delete a transaction");
+        const idToDelete = parseInt(await rl.question("Enter transaction ID to delete: "));
+        deleteTransaction(transactions, idToDelete);
+        await saveTransactions(transactions);
+        console.log(`Transaction with ID ${idToDelete} deleted.`);
+        console.log("Updated transactions:", transactions);
         break;
       case "0":
         isRunning = false;
